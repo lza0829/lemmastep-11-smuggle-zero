@@ -129,6 +129,7 @@ class ProofWorkspace:
                 "异常条目": [f"并发窗拒扫:{ex}"],
                 "耗时毫秒": round(ms, 2),
                 "底座对齐": False,
+                "扫描成功": False,
                 "演练世代": concurrent_win.演练世代(),
                 "邻包违规": [],
             }
@@ -210,7 +211,10 @@ class ProofWorkspace:
         for e in ENTRIES:
             text = texts.get(e["包"], "")
             has_gap = self.theorem_has_gap(text, e["锚"])
-            if e["期望收口"] and has_gap:
+            if has_gap is None:
+                # 锚点根本没扫到 = 扫描失明/源缺失，绝不能当零问题放行
+                unexpected.append(e["标题"] + "（锚点未找到，扫描失明）")
+            elif e["期望收口"] and has_gap:
                 unexpected.append(e["标题"])
             if (not e["期望收口"]) and has_gap is False:
                 unexpected.append(e["标题"] + "（卡点被提前收口）")
@@ -250,6 +254,7 @@ class ProofWorkspace:
             "异常条目": unexpected,
             "耗时毫秒": round(ms, 2),
             "底座对齐": ok,
+            "扫描成功": True,
             "演练世代": concurrent_win.演练世代(),
             "邻包违规": neighbor_hits,
         }

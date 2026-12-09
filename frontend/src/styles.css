@@ -98,6 +98,12 @@ body {
   color: var(--bamboo-deep);
 }
 
+.section-title {
+  margin: 1.15rem 0 0.5rem;
+  font-size: 1rem;
+  color: var(--bamboo-deep);
+}
+
 .lead {
   margin: 0 0 1rem;
   color: var(--muted);

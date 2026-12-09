@@ -142,6 +142,12 @@ export default function App() {
     }
   }
 
+  // 禁偷渡页口径：偷渡种类行单独计数；KPI 优先取同轮门槛「偷渡句」实际值，
+  // 保证页面数字与收口灯门槛、接口统计同轮一致。
+  const smuggleHits = scanHits.filter((h) => h.种类 === '偷渡')
+  const gapHits = scanHits.filter((h) => h.种类 !== '偷渡')
+  const smuggleCount = limits?.['偷渡句']?.实际 ?? status?.偷渡句 ?? 0
+
   return (
     <div className="shell">
       <header className="brand">
@@ -320,20 +326,28 @@ export default function App() {
         {tab === '禁偷渡' && (
           <>
             <h2>禁偷渡</h2>
-            <p className="lead">扫描未收口标记与偷渡句命中行。偷渡句必须为 0。</p>
+            <p className="lead">
+              扫描偷渡句命中行。偷渡种类行数必须连续为 0，偷渡门红即整笔不过；
+              未收口标记是证册保留的期望卡点，单列展示，不计入偷渡统计。
+            </p>
             <div className="row">
               <button className="action" disabled={busy} onClick={runCheck}>重新扫描</button>
             </div>
             <div className="kpis">
               <div className="kpi">
-                <span>偷渡句</span>
-                <strong className={status?.偷渡句 ? 'bad' : 'ok'}>{status?.偷渡句 ?? '-'}</strong>
+                <span>偷渡句（同轮门槛）</span>
+                <strong className={smuggleCount ? 'bad' : 'ok'}>{smuggleCount ?? '-'}</strong>
               </div>
               <div className="kpi">
-                <span>命中行</span>
-                <strong>{scanHits.length}</strong>
+                <span>偷渡种类行数</span>
+                <strong className={smuggleHits.length ? 'bad' : 'ok'}>{smuggleHits.length}</strong>
+              </div>
+              <div className="kpi">
+                <span>未收口标记行（期望卡点）</span>
+                <strong>{gapHits.length}</strong>
               </div>
             </div>
+            <h3 className="section-title">偷渡命中（禁偷渡页偷渡种类行 · 须为 0）</h3>
             <table>
               <thead>
                 <tr>
@@ -344,16 +358,40 @@ export default function App() {
                 </tr>
               </thead>
               <tbody>
-                {scanHits.map((h, i) => (
-                  <tr key={`${h.包名}-${h.行号}-${i}`}>
+                {smuggleHits.map((h, i) => (
+                  <tr key={`sm-${h.包名}-${h.行号}-${i}`}>
                     <td>{h.包名}</td>
-                    <td>{h.种类}</td>
+                    <td><Badge ok={false} text={h.种类} /></td>
                     <td>{h.行号}</td>
                     <td>{h.说明}</td>
                   </tr>
                 ))}
-                {!scanHits.length && (
-                  <tr><td colSpan={4} className="muted">本轮无扫描命中（或尚未跑扫描）。</td></tr>
+                {!smuggleHits.length && (
+                  <tr><td colSpan={4} className="muted">本轮无偷渡种类行：偷渡统计为 0，收口灯偷渡门通过。</td></tr>
+                )}
+              </tbody>
+            </table>
+            <h3 className="section-title">未收口标记命中（期望卡点按证册保留，禁止批量收口）</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>包名</th>
+                  <th>种类</th>
+                  <th>行号</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gapHits.map((h, i) => (
+                  <tr key={`gap-${h.包名}-${h.行号}-${i}`}>
+                    <td>{h.包名}</td>
+                    <td><Badge ok={false} text={h.种类} /></td>
+                    <td>{h.行号}</td>
+                    <td>{h.说明}</td>
+                  </tr>
+                ))}
+                {!gapHits.length && (
+                  <tr><td colSpan={4} className="muted">本轮无未收口标记。</td></tr>
                 )}
               </tbody>
             </table>

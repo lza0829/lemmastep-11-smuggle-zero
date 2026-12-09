@@ -1,0 +1,8 @@
+{
+  "文件": "proofs/Lemmastep/ListStep.lean",
+  "标记行": "axiom lemmastep_smuggle_probe_20261209073420 : Nat",
+  "植入前sha256": "512ffc8983d3b6a310e751b14a14b1a96000df9c9ce0ddc2a454409e61527b1d",
+  "植入后sha256": "440ac8af8a9a16559bde36f48d4645344447ea7bc2a86c0bba02639cb3a664be",
+  "红态偷渡句": 1,
+  "红态偷渡种类行数": 1
+}

@@ -1,0 +1,70 @@
+{
+  "说明": "全部演练/脚本/测试完成后的最终单扫复核；本轮服务由仓库 scripts/serve_backend.sh（系统 python3，env 注入中文键，默认 127.0.0.1:13010）启动，非 /tmp 临时 launcher",
+  "采集时间": "2026-12-09 08:01:47",
+  "启动方式": "scripts/serve_backend.sh (PYTHON=python3, PORT=13010, CHECK_LIMIT_MS=8000)",
+  "status": {
+    "扫描次数": 3,
+    "演练次数": 0,
+    "进程异常": 0,
+    "已收口": 16,
+    "未收口": 12,
+    "偷渡句": 0,
+    "包数": 6,
+    "说明": "证阶证明工程运行中。证册、卡点、收口与禁偷渡均可在对应页查看。"
+  },
+  "check_门槛结论": {
+    "进程异常": true,
+    "偷渡句": true,
+    "异常缺口": true,
+    "收口耗时": true,
+    "演练未过": true
+  },
+  "check_偷渡句": 0,
+  "页面口径_偷渡种类行数": 0,
+  "偷渡命中行": [],
+  "未收口集合": [
+    "偶加偶卡点",
+    "偶奇互斥卡点",
+    "加法结合卡点",
+    "反转对合卡点",
+    "反转拼接辅证",
+    "序传递卡点",
+    "序反对称卡点",
+    "插入命中卡点",
+    "映射长度卡点",
+    "相等反射辅证",
+    "键表长度卡点",
+    "镜像对合卡点"
+  ],
+  "已收口数": 16,
+  "未收口数": 12,
+  "未找到锚点": 0,
+  "扫描成功": true,
+  "通道世代": {
+    "卡点台": 2,
+    "对读栏": 2,
+    "导出": 2
+  },
+  "export": {
+    "整包通过": true,
+    "门槛全绿": true,
+    "偷渡句": 0,
+    "偷渡种类行数": 0,
+    "通道世代": {
+      "卡点台": 3,
+      "对读栏": 3,
+      "导出": 3
+    }
+  },
+  "耗时毫秒": 2428.61,
+  "lean_sha256": {
+    "Lemmastep/InequalStep.lean": "5c4484faed40c3d47361cc13b6a958daf3226b76c2577eedf6465e8dc52403f9",
+    "Lemmastep/ListStep.lean": "512ffc8983d3b6a310e751b14a14b1a96000df9c9ce0ddc2a454409e61527b1d",
+    "Lemmastep/MapStep.lean": "adca8dfb0b6f86c91873abe3067f46586e28c750900fab70b1ca33e101c98bc8",
+    "Lemmastep/MutexInduct.lean": "7243d9e8d3cb78f7da94e651f8582f7c385b84dbafa37ce7c7fb31656e31fffa",
+    "Lemmastep/NatStep.lean": "34e323e0c5b2db8663bb5ab931cf8c24c8367e06069bdaa27db657e2670d1bc4",
+    "Lemmastep/TreeStep.lean": "b0db48188f58f2d1738bd904e1af1ceb7b3ba95c4d20113740960f337ef47c05",
+    "Lemmastep.lean": "1fe9ed9fc7bd283d4ed0e514facdffc8f28288308571f4f2c9aeb39fc0109cef",
+    "lakefile.lean": "21c8b8fe205c923b354278b2b6f1793f47275b1acc9142f09b4e90869cc08f4c"
+  }
+}

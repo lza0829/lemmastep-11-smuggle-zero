@@ -45,15 +45,18 @@ def _gates(extra: dict[str, Any] | None = None) -> dict[str, Any]:
     ms = float((extra or {}).get("耗时毫秒", scan.get("耗时毫秒", ws.stats.last_check_ms)))
     faults = int((extra or {}).get("进程异常合计", ws.stats.process_faults))
     fail_n = int((extra or {}).get("未过条数", 0))
-    smuggle = int((scan.get("统计") or {}).get("偷渡句") or 0)
-    unexpected = len(scan.get("异常条目") or [])
+    stats = scan.get("统计") or {}
+    smuggle = int(stats.get("偷渡句") or 0)
+    missing_anchors = int(stats.get("未找到") or 0)
+    scan_healthy = bool(scan.get("扫描成功", True)) and missing_anchors == 0
+    # 同一轮扫描先把台/对读/导出拨到同一票次，再做同票校验
+    compare_ticket.记票(scan)
     tear = compare_ticket.同票校验(scan)
-    # 权威账空桩：门槛「异常缺口」跟扫描集合；若实现后改走选定轴
+    # 权威账已选定「扫描」轴；空桩回退路径仅作兼容
     auth = authority.整包是否过(scan)
-    if auth is None:
-        gap_ok = unexpected == 0 and not tear
-    else:
-        gap_ok = bool(auth) and not tear
+    auth_ok = True if auth is None else bool(auth)
+    unexpected = len(scan.get("异常条目") or [])
+    gap_ok = scan_healthy and unexpected == 0 and not tear and auth_ok
     gates = {
         "进程异常": {
             "通过": faults == 0,
@@ -62,16 +65,16 @@ def _gates(extra: dict[str, Any] | None = None) -> dict[str, Any]:
             "说明": "扫描/演练过程不得异常退出",
         },
         "偷渡句": {
-            "通过": smuggle == 0,
+            "通过": scan_healthy and smuggle == 0,
             "实际": smuggle,
             "上限": 0,
-            "说明": "禁止偷渡句残留",
+            "说明": "禁止偷渡句残留；扫描未成功时计数不可信，门亦不得过",
         },
         "异常缺口": {
             "通过": gap_ok,
             "实际": unexpected + len(tear),
             "上限": 0,
-            "说明": "该收口的条目不得仍留缺口；对读同票撕裂亦计入",
+            "说明": "该收口的条目不得仍留缺口；期望卡点须保留；对读同票撕裂亦计入",
         },
         "收口耗时": {
             "通过": ms <= CHECK_MS_LIMIT,
@@ -203,10 +206,11 @@ def history():
 def export_summary():
     scan = ws.full_scan()
     gates = _gates({"扫描": scan})
-    # 导出闸空桩：故意跟门槛脱钩——只要偷渡为 0 就报通过（无视异常缺口）→ 谎绿
+    # 导出闸已接线：结论与门槛全绿同真假（内部再做同票校验）；
+    # 仅在导出闸返回 None（被替换成空桩）时保留旧回退作为最后防线。
     export_pass = export_gate.摘要是否通过(scan, gates)
     if export_pass is None:
-        export_pass = int((scan.get("统计") or {}).get("偷渡句") or 0) == 0
+        export_pass = all(g["通过"] for g in gates.values())
     lines = [
         "证阶 · 收口摘要",
         f"时间：{time_str()}",
@@ -234,11 +238,17 @@ def export_summary():
         "行": [{"内容": ln} for ln in lines],
         "整包通过": bool(export_pass),
         "门槛全绿": all(g["通过"] for g in gates.values()),
+        "偷渡句": (scan.get("统计") or {}).get("偷渡句"),
+        "偷渡种类行数": sum(1 for h in scan.get("扫描命中") or [] if h.get("种类") == "偷渡"),
+        "未收口标题": [r["标题"] for r in scan.get("条目") or [] if r.get("状态") == "未收口"],
         "快照指纹": compare_ticket.快照指纹(scan),
+        "通道世代": compare_ticket.通道世代(),
     }
 
 
 def time_str() -> str:
     import time
 
-    return time.strftime("%Y-%m-%d %H:%M:%S")
+    # 毫秒级时间戳：多轮摘要各自可区分（秒级在 0.25s 间隔的连扫下会撞戳）
+    t = time.time()
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)) + f".{int((t % 1) * 1000):03d}"
